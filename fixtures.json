@@ -1,0 +1,176 @@
+{
+  "runbooks": [
+    {
+      "id": "RB-SCHEMA",
+      "title": "A column disappeared or changed type",
+      "text": "Input schema drift. Missing field, renamed column, incompatible type, unresolved column, parquet schema mismatch.",
+      "check": "Compare the incoming column names and types with the last successful schema."
+    },
+    {
+      "id": "RB-UPSTREAM",
+      "title": "Expected source partition has not arrived",
+      "text": "Input partition missing, upstream source late, empty landing directory, watermark, absent data files.",
+      "check": "Compare the upstream completion time and the expected partition path before scheduling a retry."
+    },
+    {
+      "id": "RB-MEMORY",
+      "title": "Executor memory exhaustion",
+      "text": "Out of memory, OOM, heap exhaustion, container memory limit, oversized partition, executor killed.",
+      "check": "Compare peak executor memory and partition sizes with the last successful run."
+    },
+    {
+      "id": "RB-DISK",
+      "title": "Shuffle spill exhausted local disk",
+      "text": "Worker scratch disk full, spill file, no space left on device, shuffle writes, local storage volume.",
+      "check": "Inspect free scratch space and spill size for the failed stage."
+    },
+    {
+      "id": "RB-ACCESS",
+      "title": "Storage identity lacks read access",
+      "text": "Object storage access denied, 403, permission denied, credential expired, forbidden listing, service identity.",
+      "check": "Ask the data owner to verify the job identity and its existing read permissions."
+    }
+  ],
+  "train": [
+    [
+      "TR-01",
+      [
+        "Parquet schema changed: customer_number column is missing."
+      ],
+      "RB-SCHEMA"
+    ],
+    [
+      "TR-02",
+      [
+        "An incompatible type appeared in the input field."
+      ],
+      "RB-SCHEMA"
+    ],
+    [
+      "TR-03",
+      [
+        "Upstream partition did not arrive. Landing directory is empty."
+      ],
+      "RB-UPSTREAM"
+    ],
+    [
+      "TR-04",
+      [
+        null,
+        "Expected partition is absent beyond the source watermark."
+      ],
+      "RB-UPSTREAM"
+    ],
+    [
+      "TR-05",
+      [
+        "Executor hit a heap memory limit during a join."
+      ],
+      "RB-MEMORY"
+    ],
+    [
+      "TR-06",
+      [
+        "Container killed after an OOM on one partition."
+      ],
+      "RB-MEMORY"
+    ],
+    [
+      "TR-07",
+      [
+        "Shuffle spill failed because the scratch disk is full."
+      ],
+      "RB-DISK"
+    ],
+    [
+      "TR-08",
+      [
+        null,
+        "No space left on the worker device during shuffle writes."
+      ],
+      "RB-DISK"
+    ],
+    [
+      "TR-09",
+      [
+        "Object storage returned 403 access denied."
+      ],
+      "RB-ACCESS"
+    ],
+    [
+      "TR-10",
+      [
+        "Service credential expired while listing the storage directory."
+      ],
+      "RB-ACCESS"
+    ],
+    [
+      "TR-11",
+      [
+        null,
+        null
+      ],
+      null
+    ],
+    [
+      "TR-12",
+      [
+        "ZX900 aurora sentinel"
+      ],
+      null
+    ]
+  ],
+  "test": [
+    [
+      "EV-01",
+      [
+        "Input parquet schema lacks the customer_key column."
+      ],
+      "RB-SCHEMA"
+    ],
+    [
+      "EV-02",
+      [
+        null,
+        "Downstream read found an empty input partition after the upstream deadline."
+      ],
+      "RB-UPSTREAM"
+    ],
+    [
+      "EV-03",
+      [
+        "Executor requested more heap memory than its container limit."
+      ],
+      "RB-MEMORY"
+    ],
+    [
+      "EV-04",
+      [
+        "Local disk on the worker filled while writing a shuffle spill."
+      ],
+      "RB-DISK"
+    ],
+    [
+      "EV-05",
+      [
+        "Permission denied for the service identity listing an object."
+      ],
+      "RB-ACCESS"
+    ],
+    [
+      "EV-06",
+      [
+        null,
+        null
+      ],
+      null
+    ],
+    [
+      "EV-07",
+      [
+        "Kappa sentinel ZR701"
+      ],
+      null
+    ]
+  ]
+}
